@@ -250,7 +250,7 @@ Run `npm test` to execute all **6 test files (27 tests)**:
 
 ---
 
-## Environment Variables & Assumptions
+## Environment Variables
 
 | Variable | Default | Description |
 | --- | --- | --- |
@@ -259,6 +259,13 @@ Run `npm test` to execute all **6 test files (27 tests)**:
 | `TEMPORAL_UI_URL` | `http://localhost:8233` | Temporal Web UI base URL for deep links |
 | `SUPPLIER_API_BASE_URL` | `http://127.0.0.1:3000` | Base URL called by Temporal activities |
 
-- **No external database or Redis required**: Temporal dev server runs with in-memory persistence, and `a-flaky-2x` attempt counts are tracked in-memory in `globalThis` (capped at 1,000 keys; resets on Next.js restart).
-- **Bundle isolation**: `@temporalio/client`, `@temporalio/worker`, `@temporalio/common`, and `@temporalio/activity` are listed in `serverExternalPackages` in `next.config.ts` and are never imported in React client components or `src/temporal/workflows.ts`.
-- **Timeout test duration**: `workflow.test.ts` exercises real Temporal activity timeout boundaries, taking ~13–15s to complete.
+---
+
+## Known Limitations & Assumptions
+
+- **Simulated supplier inventory**: `/supplierA/hotels` and `/supplierB/hotels` serve deterministic, curated INR hotel catalogs (`src/mock/hotelCatalog.ts`) rather than live third-party GDS/OTA APIs, and `a-flaky-2x` attempt counts live in an in-memory `globalThis` map (capped at 1,000 keys; resets on server restart).
+- **In-memory Temporal persistence**: `temporal server start-dev` runs in-memory by default, so workflow history on `/workflows` clears when the Temporal dev server restarts.
+- **No authentication or rate limiting**: API routes (`/api/search-hotels`, `/api/workflows`, `/supplierA|B/hotels`) are unauthenticated for local evaluation and would require auth, rate limiting, and security headers before public deployment.
+- **Single winning offer returned**: `compareHotelRatesWorkflow` returns only the single lowest-priced `bestOffer` (or `NO_HOTELS_FOUND`), assuming stay currency is INR (`₹`) and deterministic `Supplier A` tie-breaking is desired.
+- **Timeout socket completion on `a-slow-timeout`**: Temporal cancels waiting on the slow activity after `startToCloseTimeout` (`5s`) / `scheduleToCloseTimeout` (`6s`) and proceeds with Supplier B, while the underlying mock HTTP request finishes at `6.5s` (producing a benign `Activity not found on completion` worker warning).
+- **Bundle isolation & test timing**: `@temporalio/*` packages are excluded from client/workflow bundles via `serverExternalPackages` in `next.config.ts`. `workflow.test.ts` exercises real Temporal timeout boundaries (~13–15s total).
