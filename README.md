@@ -99,7 +99,7 @@ flowchart TD
 ## Prerequisites
 
 - **Node.js** v20+ (tested on Node v25)
-- **Temporal CLI** (`brew install temporal` on macOS) for running `temporal server start-dev`
+- **Temporal CLI**: `brew install temporal` (macOS) or `winget install Temporal.TemporalCLI` (Windows)
 
 ---
 
@@ -110,24 +110,18 @@ flowchart TD
    npm install
    ```
 
-2. **Start Temporal dev server** (Terminal 1):
+2. **Quick Start (All-in-One Single Terminal — macOS & Windows)**:
    ```bash
-   npm run temporal
+   npm run dev:all
    ```
-   - Temporal gRPC Server: `localhost:7233`
-   - Temporal Web UI: `http://localhost:8233`
+   *(Starts `temporal server start-dev`, waits for `localhost:7233`, and launches both `npm run worker` and `npm run dev`.)*
 
-3. **Start Temporal Worker** (Terminal 2):
-   ```bash
-   npm run worker
-   ```
+   **Or run in 3 separate terminals**:
+   - Terminal 1: `npm run temporal` (gRPC `:7233`, Temporal Web UI `http://localhost:8233`)
+   - Terminal 2: `npm run worker`
+   - Terminal 3: `npm run dev`
 
-4. **Start Next.js dev server** (Terminal 3):
-   ```bash
-   npm run dev
-   ```
-
-5. **Open the app**: [http://localhost:3000](http://localhost:3000)
+3. **Open the app**: [http://localhost:3000](http://localhost:3000)
 
 ---
 
@@ -138,6 +132,7 @@ flowchart TD
 | `npm run temporal` | `temporal server start-dev` | Starts local in-memory Temporal server & Web UI |
 | `npm run worker` | `tsx src/temporal/worker.ts` | Registers `compareHotelRatesWorkflow` & activities on `hotel-rate-comparator` |
 | `npm run dev` | `next dev` | Starts Next.js App Router development server |
+| `npm run dev:all` | `node scripts/dev-all.mjs` | Runs Temporal server, worker, and Next.js together |
 | `npm run build` | `next build` | Builds production bundle |
 | `npm run start` | `next start` | Runs production Next.js server |
 | `npm run test` | `vitest run` | Runs all 6 test suites (27 unit & Temporal integration tests) |

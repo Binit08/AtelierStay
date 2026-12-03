@@ -6,6 +6,7 @@
     "temporal": "temporal server start-dev",
     "worker": "tsx src/temporal/worker.ts",
     "dev": "next dev",
+    "dev:all": "node scripts/dev-all.mjs",
     "build": "next build",
     "start": "next start",
     "test": "vitest run",
